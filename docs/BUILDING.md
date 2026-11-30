@@ -140,7 +140,8 @@ GitHub tag/Release；勾选 Gitee 时还会分页读取 Gitee tag/Release，把�
 版本一起计入占用范围。两个平台同时发布时使用同一个新版本号和相同附件。
 新标签始终指向本次构建提交，不移动旧标签、不覆盖已有 Release。
 通用构建只生成 Release。Release 附件为 `TTPlayerRebuild-版本号.zip`、`TTPlayer-版本号.zip`、
-`CodecAddIn-Rebuild-版本号.zip`、`ExtraAddIn-版本号.zip`，以及记录四个 ZIP
+预装编解码器的 `TTPlayerWithCodec-版本号.zip` 和 `TTPlayerRebuildWithCodec-版本号.zip`、
+`CodecAddIn-Rebuild-版本号.zip`、`ExtraAddIn-版本号.zip`，以及记录六个 ZIP
 校验值的 `SHA256SUMS.txt`，不再额外构建或分发 XP-Win7 专用包。
 两组插件包在每次播放器构建中生成；从各插件仓库最新正式 Release 下载，
 校验包内外 SHA-256、x86 架构与 XP／Win7 导入后打包。I18n 的翻译资源随 ExtraAddIn 分发。
@@ -223,9 +224,9 @@ GitHub Token 只用于查询 API；Gitee 发布令牌仍通过环境变量注入
 同一次工作流只解析一次最新版本。版本、Release／附件 ID、下载地址、大小和摘要记录在
 `artifact/cli/gitee-cli.json`，与 EXE 和校验脚本一起通过 Artifact 传递；准备任务和
 Gitee 发布任务使用 `-VerifyOnly` 再次验证，不重新下载，以保证版本查询与发布使用同一份 CLI。
-这些构建工具不会进入播放器 ZIP、两个插件 ZIP 或最终的四个 Release 附件。
+这些构建工具不会进入最终的 Release 附件。
 
-先创建 Release，校验返回的 ID 和 tag，再使用该 ID 上传播放器 ZIP、两组插件 ZIP 与 `SHA256SUMS.txt` 共四个附件。创建或任一上传失败都会使任务失败，不会自动删除
+先创建 Release，校验返回的 ID 和 tag，再使用该 ID 上传六个 ZIP 与 `SHA256SUMS.txt` 共七个附件。创建或任一上传失败都会使任务失败，不会自动删除
 已经成功发布的版本或覆盖旧附件。日志会记录成功创建的 Release ID，便于补传
 缺失附件；重新运行整套发布流程会分配下一个可用版本号。
 仅重跑失败的发布任务则继续使用原准备任务输出的版本及 Artifact，不重新分配版本。

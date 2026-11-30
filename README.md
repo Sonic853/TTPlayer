@@ -130,7 +130,9 @@ features are selected at runtime. The player EXE does not require the modern VC+
 original add-ins can still require their own VC++ 2012 x86 runtime.
 See [unified build changes and system feature matrix](docs/UNIFIED_WINDOWS_BUILD.md).
 
-Release runs also provide `CodecAddIn-Rebuild-<version>.zip` (14 codec add-ins)
+For a player with all codec add-ins preinstalled, extract `TTPlayerWithCodec-<version>.zip`
+or `TTPlayerRebuildWithCodec-<version>.zip`, according to the EXE name you prefer.
+Release runs also provide `CodecAddIn-Rebuild-<version>.zip` (standalone codec add-ins)
 and `ExtraAddIn-<version>.zip` (Winamp skins, MAKI, and translations), downloaded
 from each component's latest stable GitHub release. Both GitHub and Gitee receive
 the same bundles. Close the player, merge `AddIn`, and place `i18n` beside the EXE.

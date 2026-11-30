@@ -1,6 +1,6 @@
 # Release 插件包
 
-更新日期：2026-11-13。
+更新日期：2026-11-30。
 
 ## 下载与安装
 
@@ -9,18 +9,22 @@
 保留 14 天。勾选 **Release a Version (GitHub)** 或 **Publish Release to Gitee** 时，
 还会向相应平台发布同一组文件；同时选中两个平台时，插件只下载和打包一次。
 
-最终 Release 有五个附件：
+最终 Release 有七个附件：
 
 ```text
 TTPlayerRebuild-yyyy.MM.dd[pN].zip
 TTPlayer-yyyy.MM.dd[pN].zip
+TTPlayerWithCodec-yyyy.MM.dd[pN].zip
+TTPlayerRebuildWithCodec-yyyy.MM.dd[pN].zip
 CodecAddIn-Rebuild-yyyy.MM.dd[pN].zip
 ExtraAddIn-yyyy.MM.dd[pN].zip
 SHA256SUMS.txt
 ```
 
-两个插件包的文件名使用播放器最终发行版本，包括同日 `pN`。
-DLL 保留各自上游版本和原始字节。仅构建的运行同样生成两种命名的播放器包、两个插件包和外部校验清单。
+所有 ZIP 均使用播放器最终发行版本，包括同日 `pN`。仅构建的运行也提供这六个 ZIP 和校验清单。
+需要编解码器时，按主程序名选择 `TTPlayerWithCodec`（`TTPlayer.exe`）或
+`TTPlayerRebuildWithCodec`（`TTPlayerRebuild.exe`），解压一个包即可。合包使用同次构建的播放器和
+完整 CodecAddIn，保留 `AddIn/` 布局及 `addin-manifest.json` 中的上游版本；ExtraAddIn 仍单独下载。
 
 退出播放器后解压所需插件包到所选播放器 EXE 所在目录，合并 `AddIn`。
 ExtraAddIn 的 `i18n` 目录也放在 EXE 旁，用于多语言插件读取翻译。
@@ -94,8 +98,9 @@ ExtraAddIn 根目录的 `ttpbrowser.dll` 同样放在 EXE 旁，
 6. 全部组件验证成功后才输出两个完整插件 ZIP。下载或校验失败会使本次打包失败，
    不发布缺少插件的合集，也不从已有本地 DLL 回退。
    上游返回 404 时明确显示仓库名及“先发布日期版本运行 ZIP”的提示。
-7. 为两个 ZIP 内的文件重新生成 SHA-256；外部 Release 清单同时校验播放器及两个插件 ZIP。
-   准备任务和两个发布任务均在上传前复核四个 ZIP。
+7. [合包脚本](../cmake/package_players_with_codec.py) 校验播放器包和 CodecAddIn 的包内 SHA-256，
+   合并文件后生成一份覆盖整个合包的新清单。外部 `SHA256SUMS.txt` 记录六个 ZIP 的摘要；
+   准备任务和两个发布任务均在上传前复核这六个 ZIP。
 
 网络错误和临时服务错误最多重试 3 次。Actions 通过 `${{ secrets.GH_TOKEN }}` 注入 `GH_TOKEN` 环境变量，认证读取 GitHub API，
 Token 只发给 GitHub API，不进入 ZIP、日志、来源记录或附件下载请求，跨站重定向时移除认证头。
@@ -160,8 +165,9 @@ python cmake/package_addin_bundles.py --version 2026.10.20 --output build/Releas
 ```
 
 使用本地依赖缓存时将两个 `--exports` 路径换成缓存的对应文件即可。
-该命令输出两个插件 ZIP 和 `addin-bundles.json`。外部覆盖四个 ZIP 的 `SHA256SUMS.txt`
-由 Actions 在播放器和两个插件包均生成后统一写入，避免覆盖本地已有播放器的校验记录。
+该命令输出两个插件 ZIP 和 `addin-bundles.json`。把同版本的两种播放器 ZIP 放在同一目录后，运行
+`python cmake/package_players_with_codec.py --version 2026.10.20 --output build/Release` 即可生成两个合包。
+外部 `SHA256SUMS.txt` 由 Actions 在六个 ZIP 均生成后统一写入。
 
 ## 2026-10-06 验证
 

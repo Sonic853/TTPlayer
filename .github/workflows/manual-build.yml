@@ -243,8 +243,11 @@ jobs:
             --exports build/_deps/ttplayer_yy_thunks-src/Config/x86/5.1.2600.txt `
             --exports build/_deps/ttplayer_yy_thunks-src/Config/x86/6.1.7600.txt
           if ($LASTEXITCODE -ne 0) { throw 'Add-in download, verification or packaging failed.' }
+          python cmake/package_players_with_codec.py --version $env:PACKAGE_VERSION --output artifact
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging players with CodecAddIn failed.' }
           $packages = @("TTPlayerRebuild-$env:PACKAGE_VERSION.zip", "TTPlayer-$env:PACKAGE_VERSION.zip",
-            "CodecAddIn-Rebuild-$env:PACKAGE_VERSION.zip", "ExtraAddIn-$env:PACKAGE_VERSION.zip")
+            "CodecAddIn-Rebuild-$env:PACKAGE_VERSION.zip", "ExtraAddIn-$env:PACKAGE_VERSION.zip",
+            "TTPlayerWithCodec-$env:PACKAGE_VERSION.zip", "TTPlayerRebuildWithCodec-$env:PACKAGE_VERSION.zip")
           $sums = foreach ($name in $packages) {
             $hash = (Get-FileHash -LiteralPath (Join-Path artifact $name) -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $name"
@@ -302,7 +305,7 @@ jobs:
           PUBLISH_GITEE: ${{ inputs.release_to_gitee }}
           RELEASE_INSTALL_NOTES: |
             该程序可使用可选的 [TTPlayer外部引用库.zip](https://github.com/user-attachments/files/34619509/TTPlayer.zip) 请按照以下步骤安装：
-            1. 下载并解压 TTPlayerRebuild-{version}.zip（重建版命名）或 TTPlayer-{version}.zip（原版命名），任选一种。
+            1. 需要编解码插件时，下载并解压 TTPlayerWithCodec-{version}.zip（TTPlayer.exe）或 TTPlayerRebuildWithCodec-{version}.zip（TTPlayerRebuild.exe），任选一种即可，无需另装 CodecAddIn。仅需主程序时，选择 TTPlayer-{version}.zip 或 TTPlayerRebuild-{version}.zip。
             2. 将程序放置在你想放置的任何地方。
             3. 享受重建版千千静听。
 
@@ -310,7 +313,7 @@ jobs:
             - CodecAddIn-Rebuild-{version}.zip：共 18 个编解码插件，包含 WebM、APE、FLAC/TTA、MP3/WMA 编码、OGG/Opus、AAC、MPC、AC3/DTS、MOD、命令行编码器、ASF/WMA、TAK、RM/RA、VQF、DSD（DSF／DSDIFF）、OptimFROG（OFR/OFS）、Matroska（MKV/MKA）、WavPack（WV），合并 AddIn 文件夹。
             - ExtraAddIn-{version}.zip：Winamp 皮肤、MAKI 虚拟机、多语言插件及音乐浏览器／下载窗口，合并 AddIn 和 i18n 文件夹，将根目录的 ttpbrowser.dll 和 i18n 文件夹放在播放器旁。
             - 插件来自各自仓库本次构建解析到的最新正式 Release；插件自身版本独立于播放器，具体版本见下表。
-            - SHA256SUMS.txt 可校验上述四个 ZIP；插件包内另有各运行文件的校验清单。新版更新器更新播放器包中除根目录 SHA256SUMS.txt 外的全部文件，并保留子目录；不删除包外文件。
+            - SHA256SUMS.txt 可校验上述六个 ZIP；每个 ZIP 内另有覆盖其全部载荷的校验清单。新版更新器更新播放器包中除根目录 SHA256SUMS.txt 外的全部文件，并保留子目录；不删除包外文件。
             - 保留 TTPlayerRebuild.exe / TTPlayerRebuild-{version}.zip，新增 TTPlayer.exe / TTPlayer-{version}.zip。TTPUpdater 按发起更新的程序名称选择对应包；不强制切换名称。TTPUpdater.exe、TTPlayerRebuild.xml、TTPlayerRebuild.rll、播放列表及其它文件命名保持不变。
             - 从仅更新 EXE 的旧更新器过渡时，首次请手动解压本版播放器包，确保核心 DLL 和 HTTPS 组件同步更新。
             - 本版要求重建 ttpcomm.dll 的运行接口；请退出播放器后整包替换，不要仅替换 EXE 或混用原版、旧版核心。
@@ -333,7 +336,8 @@ jobs:
             throw 'The downloaded artifact does not match this Release build.'
           }
           $packages = @("TTPlayerRebuild-$env:RELEASE_VERSION.zip", "TTPlayer-$env:RELEASE_VERSION.zip",
-            "CodecAddIn-Rebuild-$env:RELEASE_VERSION.zip", "ExtraAddIn-$env:RELEASE_VERSION.zip")
+            "CodecAddIn-Rebuild-$env:RELEASE_VERSION.zip", "ExtraAddIn-$env:RELEASE_VERSION.zip",
+            "TTPlayerWithCodec-$env:RELEASE_VERSION.zip", "TTPlayerRebuildWithCodec-$env:RELEASE_VERSION.zip")
           $actualHashes = foreach ($name in $packages) {
             $hash = (Get-FileHash -LiteralPath (Join-Path artifact $name) -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $name"
@@ -418,7 +422,9 @@ jobs:
               $release.configuration -cne 'Release') {
             throw 'Prepared release does not match this build and version.'
           }
-          $packages = @("TTPlayerRebuild-$version.zip", "TTPlayer-$version.zip", "CodecAddIn-Rebuild-$version.zip", "ExtraAddIn-$version.zip")
+          $packages = @("TTPlayerRebuild-$version.zip", "TTPlayer-$version.zip",
+            "CodecAddIn-Rebuild-$version.zip", "ExtraAddIn-$version.zip",
+            "TTPlayerWithCodec-$version.zip", "TTPlayerRebuildWithCodec-$version.zip")
           $actualHashes = foreach ($name in $packages) {
             $hash = (Get-FileHash -LiteralPath (Join-Path artifact $name) -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $name"
@@ -467,7 +473,9 @@ jobs:
               $release.configuration -cne 'Release') {
             throw 'Prepared release does not match this build and version.'
           }
-          $packages = @("TTPlayerRebuild-$version.zip", "TTPlayer-$version.zip", "CodecAddIn-Rebuild-$version.zip", "ExtraAddIn-$version.zip")
+          $packages = @("TTPlayerRebuild-$version.zip", "TTPlayer-$version.zip",
+            "CodecAddIn-Rebuild-$version.zip", "ExtraAddIn-$version.zip",
+            "TTPlayerWithCodec-$version.zip", "TTPlayerRebuildWithCodec-$version.zip")
           $actualHashes = foreach ($name in $packages) {
             $hash = (Get-FileHash -LiteralPath (Join-Path artifact $name) -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $name"
@@ -498,8 +506,8 @@ jobs:
               $releaseId -le 0 -or $created.tag_name -cne $version) {
             throw 'Gitee returned an invalid release ID or tag; no attachments were uploaded.'
           }
-          Write-Output "Created Gitee release $version (ID $releaseId). Uploading five attachments."
+          Write-Output "Created Gitee release $version (ID $releaseId). Uploading $($attachments.Count) attachments."
           foreach ($asset in $attachments) {
             $null = Invoke-GiteeCli -Arguments @('asset', 'upload', '--id', [string]$releaseId, $asset, '--timeout', '600')
           }
-          Write-Output "Gitee release $version (ID $releaseId) and all five attachments published."
+          Write-Output "Gitee release $version (ID $releaseId) and all $($attachments.Count) attachments published."

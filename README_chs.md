@@ -37,8 +37,9 @@ Actions 保留 `TTPlayerRebuild-版本号.zip`，新增 `TTPlayer-版本号.zip`
 
 Actions 会从 [TTPlayerHttps 最新正式版](https://github.com/TTPlayerRebuild/TTPlayerHttps/releases/latest) 下载 HTTPS 组件，校验 ZIP、DLL 的 SHA-256 和 XP / Win7 导入兼容性，随包提供 `AddIn/ttp_https.dll`。手动安装时合并 `AddIn` 文件夹；自动更新器保留本机已有 HTTPS 组件。
 
-勾选发布到 GitHub 或 Gitee 时，Actions 还会下载各插件仓库的最新正式版，额外提供
-`CodecAddIn-Rebuild-版本号.zip`（6 个编解码插件）和 `ExtraAddIn-版本号.zip`（Winamp 皮肤、MAKI、多语言插件及翻译文件）。
+需要主程序和全部编解码器时，下载 `TTPlayerWithCodec-版本号.zip`（`TTPlayer.exe`）或
+`TTPlayerRebuildWithCodec-版本号.zip`（`TTPlayerRebuild.exe`），解压一个包即可。
+也可以独立下载 `CodecAddIn-Rebuild-版本号.zip`（编解码插件）和 `ExtraAddIn-版本号.zip`（Winamp 皮肤、MAKI、多语言插件及翻译文件）。
 退出播放器后解压到播放器目录，合并 `AddIn`，将 `i18n` 放在 EXE 旁。
 插件清单、校验规则及构建说明见 [Release 插件包](docs/ADDIN_RELEASE_BUNDLES.md)。
 
