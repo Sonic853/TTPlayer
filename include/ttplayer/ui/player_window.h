@@ -1087,7 +1087,6 @@ private:
     SIZE plugin_content_size_{};
     int plugin_content_visual_type_{-1};
     bool plugin_content_combined_{};
-    int plugin_content_fullscreen_saved_type_{-1};
     std::atomic_bool plugin_content_visual_enabled_{};
     std::atomic<HWND> content_visual_window_{};
     std::jthread visual_worker_;

@@ -639,7 +639,6 @@ void PlayerWindow::HandleSkinPluginContentMenuCommand(UINT command,TtpSkinConten
             (command-kCmdFullscreenLyrics+1)|(content.visual_type<<8)|
             (content.window==window_?TTP_SKIN_FULLSCREEN_MAIN_WINDOW:0));
         else if(!file_info_write_in_progress_ && audio_->State()==audio::PlaybackState::playing) {
-            if(!fullscreen_mode_)plugin_content_fullscreen_saved_type_=settings_.visual.type;
             SetFullScreenMode(command-kCmdFullscreenLyrics+1,content.window,
                 settings_.fullscreen.last_visual_effect>0?-1:content.visual_type);
         }
@@ -702,7 +701,6 @@ void PlayerWindow::HandleSkinPluginCommand(uint32_t command,int32_t value) {
         const HWND origin=(value&TTP_SKIN_FULLSCREEN_MAIN_WINDOW)?window_:lyric_window_;
         if(external_skin_->Handles(origin) && (value&255)>=1 && (value&255)<=3 &&
            ((value>>8)&255)<=settings::kMaximumVisualType && audio_->State()==audio::PlaybackState::playing) {
-            if(fullscreen_mode_==0) plugin_content_fullscreen_saved_type_=settings_.visual.type;
             SetFullScreenMode(value&255,origin,
                 settings_.fullscreen.last_visual_effect>0?-1:(value>>8)&255);
         }

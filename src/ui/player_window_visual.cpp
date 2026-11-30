@@ -2221,10 +2221,10 @@ void PlayerWindow::PaintVisualControl(HDC dc) const {
 }
 
 int PlayerWindow::WindowedVisualType() const {
-    // Fullscreen types 7 and 8 must never leak into an ordinary skin or persisted
-    // Visual/Type. Keep the pre-fullscreen effect for returning/restarting.
-    return AvailableVisualType(IsOsuVisualType(settings_.visual.type) && fullscreen_mode_!=0
-        ? fullscreen_saved_visual_type_:settings_.visual.type);
+    // While fullscreen, settings_.visual.type drives the active renderer.
+    // Restoring the main window and saving Visual/Type both need its entry value.
+    return fullscreen_mode_ != 0 ? fullscreen_saved_visual_type_
+                                 : AvailableVisualType(settings_.visual.type);
 }
 
 void PlayerWindow::SetVisualType(int type) {
@@ -2606,8 +2606,7 @@ void PlayerWindow::SetFullScreenMode(int mode, HWND origin, int visual_type_over
         const bool explicit_type=visual_type_override>=0 &&
             visual_type_override<=settings::kMaximumVisualType;
         // FullScreen/VisualType selects the layout profile being edited; it
-        // is not the effect to play. Keep the last full-screen effect apart
-        // from Visual/Type, which can be restored/clamped on leaving a star-ring effect.
+        // is not the effect to play. Both visual modes share LastVisualEffect.
         int requested=explicit_type?visual_type_override:
             (settings_.fullscreen.last_visual_effect>0?
                 settings_.fullscreen.last_visual_effect:settings_.visual.type);
@@ -2705,7 +2704,7 @@ void PlayerWindow::LeaveFullScreen() {
     ResetFullScreenLyricFade();
     if (fullscreen_mode_ == 0 && !fullscreen_visual_detached_ &&
         !fullscreen_lyric_detached_) return;
-    if(IsOsuVisualType(settings_.visual.type))settings_.visual.type=WindowedVisualType();
+    settings_.visual.type = WindowedVisualType();
     fullscreen_mode_ = 0;
     // FUN_0046228D restores the two detached controls before publishing the
     // saved FullScreen/TransparentFS value or showing ordinary windows.
@@ -2713,10 +2712,6 @@ void PlayerWindow::LeaveFullScreen() {
     RestoreLyricControl();
     settings_.lyric.fullscreen_transparent =
         fullscreen_saved_lyric_transparent_;
-    if(plugin_content_fullscreen_saved_type_>=0) {
-        settings_.visual.type=plugin_content_fullscreen_saved_type_;
-        plugin_content_fullscreen_saved_type_=-1;
-    }
     // Lyrics can finish loading while the fullscreen hosts are detached.
     // Keep ActiveLyricVisible as the current intent rather than copying the
     // entry-time HWND snapshot back over the new track's visibility.
